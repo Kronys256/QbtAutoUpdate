@@ -107,7 +107,8 @@ jobs:
         run: |
           $tag = '${{ steps.version.outputs.tag }}'
           # A tag push already has the tag; "Run workflow" creates it on the commit that was built.
-          $verify = if ($env:GITHUB_EVENT_NAME -eq 'push') { @('--verify-tag') } else { @('--target', $env:GITHUB_SHA) }
+          # [string[]]: a one-element result would otherwise be a string, passed as single characters.
+          [string[]] $tagOptions = if ($env:GITHUB_EVENT_NAME -eq 'push') { '--verify-tag' } else { '--target', $env:GITHUB_SHA }
           gh release create $tag dist/QbtAutoUpdate-win-x64.exe dist/QbtAutoUpdate-win-arm64.exe dist/SHA256SUMS.txt `
-            --repo $env:GITHUB_REPOSITORY --title "QbtAutoUpdate ${{ steps.version.outputs.version }}" --notes-file notes.md @verify
+            --repo $env:GITHUB_REPOSITORY --title "QbtAutoUpdate ${{ steps.version.outputs.version }}" --notes-file notes.md $tagOptions
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
