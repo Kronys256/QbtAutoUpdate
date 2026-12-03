@@ -4,7 +4,15 @@ All notable changes to QbtAutoUpdate. The format follows [Keep a Changelog](http
 and versions follow [Semantic Versioning](https://semver.org/). The release workflow publishes the section
 of each version as its release notes.
 
-## [Unreleased]
+## [1.2.0] - 2026-12-03
+
+### Fixed
+
+- Two updates of qBittorrent could run at once for the same user, for example the check that setup
+  starts and "Update now" in the settings window. They shared one download folder, which the first one
+  deleted when it finished: the second one then failed with "Could not find a part of the path
+  '…setup.exe.asc.partial'". Updates now run one at a time. A second one says that an update is already
+  running, and one that finds the release already installed by the other stops there.
 
 ### Added
 
@@ -62,5 +70,6 @@ First public release.
   `webui`, `uninstall`.
 - Self-contained single-file executables for x64 and ARM64 (about 13 MB each).
 
+[1.2.0]: https://github.com/Kronys256/QbtAutoUpdate/releases/tag/v1.2.0
 [1.1.0]: https://github.com/Kronys256/QbtAutoUpdate/releases/tag/v1.1.0
 [1.0.0]: https://github.com/Kronys256/QbtAutoUpdate/releases/tag/v1.0.0
