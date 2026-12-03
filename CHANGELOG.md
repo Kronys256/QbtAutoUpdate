@@ -4,7 +4,7 @@ All notable changes to QbtAutoUpdate. The format follows [Keep a Changelog](http
 and versions follow [Semantic Versioning](https://semver.org/). The release workflow publishes the section
 of each version as its release notes.
 
-## [Unreleased]
+## [1.1.0] - 2026-12-03
 
 ### Fixed
 
@@ -53,4 +53,5 @@ First public release.
   `webui`, `uninstall`.
 - Self-contained single-file executables for x64 and ARM64 (about 13 MB each).
 
+[1.1.0]: https://github.com/MrGautier256/QbtAutoUpdate/releases/tag/v1.1.0
 [1.0.0]: https://github.com/MrGautier256/QbtAutoUpdate/releases/tag/v1.0.0
