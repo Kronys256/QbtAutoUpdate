@@ -54,6 +54,23 @@ internal static class UpdateFlow
         if (tasks is not null && RepairGuard.Blocks(context, config, user))
             return ExitCodes.NeedsRepair;
 
+        // One update at a time for this user (D-46): a second one would share the staging folder, which the
+        // first deletes when it ends.
+        using UpdateLock? updateLock = UpdateLock.TryAcquire(context.Paths.UpdateLockFile, context.Log);
+        if (updateLock is null)
+        {
+            context.Say(T.Get("UpdAlreadyRunning"));
+            return ExitCodes.Busy;
+        }
+        // Another update may have finished while this one was planned (a check started by setup, then
+        // "Update now" in the window): do not download the same release again.
+        if (!rollback && context.DetectInstall(UpdateState.Load(context.Paths.StateFile, [])).Version is { } nowInstalled
+            && nowInstalled != plan.Install.Version && nowInstalled >= target)
+        {
+            context.Say(T.Format("PlanUpToDate", nowInstalled));
+            return ExitCodes.Ok;
+        }
+
         ResolvedRelease release = plan.Release!;
         string staging = Path.Combine(context.Paths.StagingDir, release.Version.ToString());
         ClearDirectory(staging);

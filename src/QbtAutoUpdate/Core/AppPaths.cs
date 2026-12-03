@@ -28,6 +28,8 @@ public sealed class AppPaths(string programFilesRoot, string programDataRoot, st
 
     public string UserConfigFile => Path.Combine(UserDataDir, "user.json");
     public string StagingDir => Path.Combine(UserDataDir, "staging");
+    /// <summary>Held open while this user's update runs (UpdateLock).</summary>
+    public string UpdateLockFile => Path.Combine(UserDataDir, "update.lock");
     public string BackupsDir => Path.Combine(UserDataDir, "backups");
     public string UserLogsDir => Path.Combine(UserDataDir, "logs");
 

@@ -410,3 +410,17 @@ Now:
   release as the exe. An unattended upgrade would run whatever the GitHub repository publishes as SYSTEM
   on every machine. That waits for code signing; until then the user downloads the exe and double-clicks
   it, which upgrades in place and registers the scheduled tasks again (D-35).
+
+**D-46. One update at a time per user.**
+On the development PC, the upgrade to 1.1.0 ran setup, which starts a check. That check installed 5.3.1
+while "Update now" in the settings window downloaded the same release into the same
+`staging\<version>` folder. The first update deleted that folder when it ended, and the second failed.
+- **The lock.** `update.lock` in `%LOCALAPPDATA%\QbtAutoUpdate`, held open without sharing for the whole
+  update (download, close, install, restart), so it covers every session of that user. It is not a named
+  mutex: a mutex belongs to the thread that took it, and the update continues on other threads after its
+  awaits. Another account cannot open the file, and Windows closes it if the process dies. If the file
+  cannot be opened for another reason, the update goes on without the lock.
+- **The second update.** It says that another update is running, changes nothing, and exits with
+  `Busy` (6). One that gets the lock after the other has ended first reads the installed version again. If
+  it has changed since the plan and reached the target, the update stops there.
+- The SYSTEM side already ran one apply at a time (`Global\QbtAutoUpdate.Apply`).

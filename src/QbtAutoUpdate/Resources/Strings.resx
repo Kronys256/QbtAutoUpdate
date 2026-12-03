@@ -160,4 +160,5 @@ Puts its folders and scheduled tasks back in order</value></data>
   <data name="ToastAppDownload" xml:space="preserve"><value>Download</value></data>
   <data name="UiDownloadApp" xml:space="preserve"><value>Download QbtAutoUpdate {0}
 Then double-click it to upgrade; your settings are kept</value></data>
+  <data name="UpdAlreadyRunning" xml:space="preserve"><value>Another update of qBittorrent is already running. Nothing was changed.</value></data>
 </root>

@@ -160,4 +160,5 @@ Remet en ordre ses dossiers et ses tâches planifiées</value></data>
   <data name="ToastAppDownload" xml:space="preserve"><value>Télécharger</value></data>
   <data name="UiDownloadApp" xml:space="preserve"><value>Télécharger QbtAutoUpdate {0}
 Puis double-cliquez dessus pour mettre à jour ; vos réglages sont conservés</value></data>
+  <data name="UpdAlreadyRunning" xml:space="preserve"><value>Une autre mise à jour de qBittorrent est déjà en cours. Rien n'a été modifié.</value></data>
 </root>
