@@ -41,6 +41,13 @@ internal static class StatusFlow
 
         o.WriteLine();
         o.WriteLine("QbtAutoUpdate");
+        QbtVersion? appLatest = await context.AppUpdates.GetLatestAsync(cancellationToken).ConfigureAwait(false);
+        Row(o, "Latest release", appLatest switch
+        {
+            null => "unavailable (details in the log)",
+            { } newer when newer > AppUpdateSource.Current => $"{newer}, newer than this one: {AppUpdateSource.ReleasePage(newer)}",
+            { } latest => $"{latest} (up to date)",
+        });
         WriteSettings(o, context, config, user, state);
         return install.Kind == InstallKind.Installed || install.Kind == InstallKind.NotInstalled ? exitCode : ExitCodes.Unsupported;
     }

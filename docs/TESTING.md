@@ -30,7 +30,8 @@ QBTAU_INTEGRATION=1 dotnet test          # also run the integration tests (netwo
 | Backup | file selection on a copy of a real profile layout, BT_backup zip, several profiles, keeping 3, same-second collisions |
 | Installing | final checks (name, signature, version resource, downgrade, same version, variant, architecture), busy, NSIS exit codes, timeout, post-install version and variant checks; rollback lifts only the downgrade check |
 | Tasks, inbox, ACLs | task XML (principals, triggers, SDDL), inbox names and hostile content, data folder trust checks, taking a data folder back (refused with a junction or a hard link inside; the successful case runs elevated only, as on CI), `config` changes, recovery of an interrupted install; live Task Scheduler read and `.lnk` round trip |
-| Notifications | toast XML (texts, escaping, protocol buttons with version and token, the repair notification), `qbtautoupdate:` link parsing, rejection of unknown actions and missing or wrong tokens |
+| QbtAutoUpdate releases | GitHub's latest-release answer (plain `vX.Y.Z` tags only; drafts, pre-releases and other tags ignored), release page built from the version, api.github.com allowed and other GitHub hosts refused |
+| Notifications | toast XML (texts, escaping, protocol buttons with version and token, the repair notification, the "new QbtAutoUpdate" notification and its release page), `qbtautoupdate:` link parsing, rejection of unknown actions and missing or wrong tokens |
 | Localization | every English string translated to French with the same placeholders, every key used by the code present, French on a French Windows and English elsewhere |
 | Rollback | previous stable release from the real SourceForge root feed, libtorrent series kept across the 5.3.0 naming change, `config --skipped-version` |
 
@@ -199,6 +200,15 @@ administrator) sometime between 2026-11-02 and 2026-11-24. The Apply task refuse
   - `update --dry-run` stopped with exit code 8 and the French message before downloading anything.
 - Not run yet: the repair itself and the sandbox section 3c (see below).
 
+### 2026-12-03: new QbtAutoUpdate releases announced (D-45), development machine
+
+- Unit tests: 420 passed, 5 skipped (the same 5).
+- A build stamped 1.0.0, run from its build folder, against the real GitHub API (1.1.0 published):
+  - `status` showed "Latest release 1.1.0, newer than this one" with the release page;
+  - `check --dry-run` printed the French "QbtAutoUpdate 1.1.0 est disponible" line and the dry-run notice,
+    exit code 0, and wrote nothing to `user.json`.
+- Not run yet: the notification itself from a scheduled check, and the settings window's Download link.
+
 ### Manual validation on a regular PC (UAC on)
 
 Windows Sandbox runs with UAC off, so these steps need a real PC or a VM, as a user who is an
@@ -240,5 +250,6 @@ Record the results here, including anything that differs.
 - **A real mouse click on a notification button.** The scenario opens the same `qbtautoupdate:` links
   through Explorer, as Windows does, but does not click the toast itself.
 - **Several users signed in at once**, each with their own notifications and token.
+- **The "new QbtAutoUpdate" notification (D-45)** shown by a real scheduled check, and its Download button.
 - **The repair (D-44)**, as a real run: the sandbox section 3c (folder taken over, repair notification, setup
   taking the folder back with its logs) and, with UAC on, the Repair button of the notification.

@@ -47,6 +47,13 @@ public static class ToastContent
             (T.Get("ToastOpenLog"), ActionUri("logs", token)),
         ]);
 
+    /// <summary>"QbtAutoUpdate X.Y.Z is available": the body and the Download button open its release page (D-45).</summary>
+    public static string AppAvailable(QbtVersion latest, QbtVersion current)
+    {
+        string page = AppUpdateSource.ReleasePage(latest);
+        return Build(T.Format("ToastAppTitle", latest), T.Format("ToastAppBody", current), page, [(T.Get("ToastAppDownload"), page)]);
+    }
+
     public static string Info(string title, string message) => Build(title, message, null, []);
 
     private static string Build(string title, string body, string? launch, IReadOnlyList<(string Label, string Uri)> actions)

@@ -12,6 +12,7 @@ public class HttpTests
     [InlineData("https://netix.dl.sourceforge.net/project/qbittorrent/a.exe?viasf=1")]
     [InlineData("https://sf-eu-introserv-1.dl.sourceforge.net/a.exe")]
     [InlineData("https://WWW.QBITTORRENT.ORG/versions.json")]
+    [InlineData("https://api.github.com/repos/Kronys256/QbtAutoUpdate/releases/latest")]
     public void Allows_official_hosts(string url) => Assert.True(HostPolicy.IsAllowed(new Uri(url)));
 
     [Theory]
@@ -24,6 +25,8 @@ public class HttpTests
     [InlineData("https://netix.dl.sourceforge.net.evil.example/a.exe")]
     [InlineData("https://evilsourceforge.net/a.exe")]
     [InlineData("https://github.com/qbittorrent/qBittorrent/releases")]
+    [InlineData("https://objects.githubusercontent.com/a.exe")]
+    [InlineData("https://api.github.com.evil.example/repos")]
     [InlineData("https://203.0.113.5/a.exe")]
     [InlineData("ftp://sourceforge.net/a.exe")]
     public void Blocks_everything_else(string url) => Assert.False(HostPolicy.IsAllowed(new Uri(url)));

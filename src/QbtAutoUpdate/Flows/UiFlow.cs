@@ -23,6 +23,7 @@ internal static class UiFlow
     private const int Uninstall = 305;
     private const int Rollback = 306;
     private const int Repair = 307;
+    private const int DownloadApp = 308;
 
     /// <summary>Double-click without arguments.</summary>
     public static int Run(FlowContext context)
@@ -108,6 +109,9 @@ internal static class UiFlow
 
             string? repair = RepairGuard.Problem(context.Paths);
             List<TaskDialogButton> buttons = repair is null ? [] : [new(Repair, T.Get("UiRepair"), RequiresElevation: !Elevation.IsElevated)];
+            QbtVersion? newer = AppUpdateCheck.KnownNewerRelease(user);
+            if (newer is { } release)
+                buttons.Add(new(DownloadApp, T.Format("UiDownloadApp", release)));
             TaskDialogResult result = TaskDialog.Show(new TaskDialogPage
             {
                 MainInstruction = "QbtAutoUpdate",
@@ -131,6 +135,9 @@ internal static class UiFlow
             {
                 case Repair:
                     RepairDialog(context);
+                    break;
+                case DownloadApp:
+                    Process.Start(new ProcessStartInfo(AppUpdateSource.ReleasePage(newer!.Value)) { UseShellExecute = true })?.Dispose();
                     break;
                 case CheckNow:
                     CheckNowDialog(context, config, user, state, install);

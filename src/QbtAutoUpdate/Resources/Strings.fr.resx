@@ -154,4 +154,10 @@ Remet en ordre ses dossiers et ses tâches planifiées</value></data>
   <data name="UiRepairDone" xml:space="preserve"><value>QbtAutoUpdate est réparé</value></data>
   <data name="UiRepairDoneBody" xml:space="preserve"><value>Les mises à jour de qBittorrent peuvent de nouveau s'installer.</value></data>
   <data name="UiRepairFailed" xml:space="preserve"><value>La réparation a échoué</value></data>
+  <data name="AppUpdateAvailable" xml:space="preserve"><value>QbtAutoUpdate {0} est disponible (vous avez la {1}) : {2}</value></data>
+  <data name="ToastAppTitle" xml:space="preserve"><value>QbtAutoUpdate {0} est disponible</value></data>
+  <data name="ToastAppBody" xml:space="preserve"><value>Vous avez la {0}. Téléchargez-la puis double-cliquez dessus pour mettre à jour ; vos réglages sont conservés.</value></data>
+  <data name="ToastAppDownload" xml:space="preserve"><value>Télécharger</value></data>
+  <data name="UiDownloadApp" xml:space="preserve"><value>Télécharger QbtAutoUpdate {0}
+Puis double-cliquez dessus pour mettre à jour ; vos réglages sont conservés</value></data>
 </root>

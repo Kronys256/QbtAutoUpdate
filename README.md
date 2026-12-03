@@ -140,7 +140,8 @@ Nothing stays running between checks.
   series must all match what was expected. Older versions are refused, except through `rollback`, which
   requires an administrator.
 - **Downloads.** HTTPS only, from an allow-list of hosts: www.qbittorrent.org, qbittorrent.github.io,
-  sourceforge.net, downloads.sourceforge.net and its mirrors. The final host is checked again after every
+  sourceforge.net, downloads.sourceforge.net and its mirrors, plus api.github.com to read the latest
+  QbtAutoUpdate version (nothing is downloaded from it). The final host is checked again after every
   redirect.
 - **Notification buttons.** They carry a secret token per user. A `qbtautoupdate:` link from a web page
   without it is ignored.
@@ -233,8 +234,11 @@ source projects) and a winget manifest are planned.
 
 ### Does it update itself?
 
-Not yet. Download a newer release and double-click it: it upgrades the installed copy and keeps your
-settings.
+It tells you, but does not install itself. Once a day at most, the scheduled check looks for a newer
+QbtAutoUpdate release on GitHub and shows a notification once per release. Its **Download** button
+opens the release page, and the settings window and `status` also show it. Double-click the
+downloaded exe: it upgrades the installed copy, keeps your settings and registers its scheduled tasks
+again. Installing itself without asking will wait for a code-signed executable.
 
 ### Does it work for standard (non-administrator) accounts?
 

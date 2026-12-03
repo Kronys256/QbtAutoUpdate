@@ -393,3 +393,20 @@ Now:
   are kept. Any other untrusted folder is still deleted and recreated (D-32).
 - **What is left.** Whoever owned the folder could have edited `config.json`, within the bounds that
   loading enforces, or the text of the logs. Neither runs code or redirects a SYSTEM write.
+
+**D-45. New QbtAutoUpdate releases: announced, never installed by themselves.**
+- **Source.** `api.github.com/repos/Kronys256/QbtAutoUpdate/releases/latest`, the only GitHub host on the
+  allow-list. Only `tag_name` is read, and only a plain `vX.Y.Z` that is neither a draft nor a pre-release.
+  The release page is built from that version; no URL is taken from the answer.
+- **When.** After the qBittorrent part of `check`, so an update of qBittorrent is never delayed, and
+  without changing its exit code. Scheduled checks ask GitHub at most once a day (`appCheckedAt` in
+  `user.json`), well within the API's 60 anonymous requests an hour. A check from a terminal always asks
+  and prints the result. `status` asks too.
+- **Telling the user.** One notification per release (`appNotifiedVersion`). Its body and its Download
+  button open the release page in the browser: a plain https link, so no token is needed. It follows the
+  "available" rule: shown unless notifications are off. The settings window shows a Download command link
+  from the last seen release (`appLatestVersion`), without network access.
+- **Not installed automatically.** The exe is not code-signed, and `SHA256SUMS.txt` comes from the same
+  release as the exe. An unattended upgrade would run whatever the GitHub repository publishes as SYSTEM
+  on every machine. That waits for code signing; until then the user downloads the exe and double-clicks
+  it, which upgrades in place and registers the scheduled tasks again (D-35).

@@ -16,6 +16,8 @@ public static class HostPolicy
         "qbittorrent.github.io",
         "sourceforge.net",
         "downloads.sourceforge.net",
+        // Latest QbtAutoUpdate release (AppUpdateSource): a JSON answer, nothing is downloaded from it.
+        "api.github.com",
     ];
 
     /// <summary>SourceForge mirrors, e.g. netix.dl.sourceforge.net or sf-eu-introserv-1.dl.sourceforge.net.</summary>

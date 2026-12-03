@@ -143,8 +143,9 @@ Rien ne reste en mémoire entre deux vérifications.
   libtorrent doivent tous correspondre à ce qui est attendu. Les versions plus anciennes sont refusées,
   sauf par `rollback`, réservé aux administrateurs.
 - **Téléchargements.** HTTPS uniquement, depuis une liste fermée d'hôtes : www.qbittorrent.org,
-  qbittorrent.github.io, sourceforge.net, downloads.sourceforge.net et ses miroirs. L'hôte final est
-  revérifié après chaque redirection.
+  qbittorrent.github.io, sourceforge.net, downloads.sourceforge.net et ses miroirs, plus api.github.com
+  pour lire la dernière version de QbtAutoUpdate (rien n'y est téléchargé). L'hôte final est revérifié
+  après chaque redirection.
 - **Boutons des notifications.** Ils portent un jeton secret propre à chaque utilisateur. Un lien
   `qbtautoupdate:` venu d'une page web sans ce jeton est ignoré.
 - **qBittorrent n'est jamais tué**, sauf si vous activez `allowForceClose`.
@@ -240,8 +241,12 @@ pour les projets open source) et un manifeste winget sont prévus.
 
 ### Se met-il à jour lui-même ?
 
-Pas encore. Téléchargez la nouvelle version et double-cliquez dessus : elle met à niveau la copie installée
-et garde vos réglages.
+Il vous prévient, mais ne s'installe pas tout seul. Au plus une fois par jour, la vérification planifiée
+regarde s'il existe une version plus récente de QbtAutoUpdate sur GitHub et affiche une notification, une
+seule fois par version. Son bouton **Télécharger** ouvre la page de la version ; la fenêtre de réglages et
+`status` l'indiquent aussi. Double-cliquez sur l'exe téléchargé : il met à niveau la copie installée,
+garde vos réglages et réenregistre ses tâches planifiées. L'installation sans rien demander attendra un
+exécutable signé.
 
 ### Fonctionne-t-il avec des comptes standard (non administrateurs) ?
 

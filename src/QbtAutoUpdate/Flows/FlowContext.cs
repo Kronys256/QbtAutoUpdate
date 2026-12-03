@@ -19,6 +19,7 @@ internal sealed class FlowContext : IDisposable
         Versions = new VersionSource(Http, log);
         SourceForge = new SourceForgeClient(Http, log);
         Downloader = new Downloader(Http, log);
+        AppUpdates = new AppUpdateSource(Http, log);
     }
 
     public CommandLine Command { get; }
@@ -30,6 +31,7 @@ internal sealed class FlowContext : IDisposable
     public VersionSource Versions { get; }
     public SourceForgeClient SourceForge { get; }
     public Downloader Downloader { get; }
+    public AppUpdateSource AppUpdates { get; }
     public string LogFile => _fileLog.CurrentFile;
 
     /// <param name="output">Where user-facing messages go: the console by default, a buffer for the dialogs.</param>
@@ -68,6 +70,9 @@ internal sealed class FlowContext : IDisposable
 
     public void NotifyRepairNeeded(MachineConfig config, UserSettings user, string message) =>
         Toast(config, isError: true, always: false, "result", () => ToastContent.RepairNeeded(message, TokenFor(user)));
+
+    public void NotifyAppUpdate(MachineConfig config, QbtVersion latest, QbtVersion current) =>
+        Toast(config, isError: false, always: true, "app", () => ToastContent.AppAvailable(latest, current));
 
     public void NotifyInfo(MachineConfig config, string title, string message) =>
         Toast(config, isError: false, always: true, "result", () => ToastContent.Info(title, message));

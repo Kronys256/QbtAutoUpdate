@@ -116,6 +116,12 @@ public sealed record UserSettings
     public DateTimeOffset? NotifiedAt { get; init; }
     /// <summary>When "QbtAutoUpdate needs a repair" was shown: scheduled checks do not repeat it (RepairGuard).</summary>
     public DateTimeOffset? RepairNotifiedAt { get; init; }
+    /// <summary>Latest QbtAutoUpdate release seen by a check; the settings window offers it when newer (AppUpdateCheck).</summary>
+    public QbtVersion? AppLatestVersion { get; init; }
+    /// <summary>When a scheduled check last asked GitHub: at most once a day.</summary>
+    public DateTimeOffset? AppCheckedAt { get; init; }
+    /// <summary>The QbtAutoUpdate release already announced by a notification: each one is announced once.</summary>
+    public QbtVersion? AppNotifiedVersion { get; init; }
 
     public static readonly UserSettings Default = new();
 
@@ -135,6 +141,9 @@ public sealed record UserSettings
             NotifiedVersion = f.Version("notifiedVersion"),
             NotifiedAt = f.Date("notifiedAt"),
             RepairNotifiedAt = f.Date("repairNotifiedAt"),
+            AppLatestVersion = f.Version("appLatestVersion"),
+            AppCheckedAt = f.Date("appCheckedAt"),
+            AppNotifiedVersion = f.Version("appNotifiedVersion"),
         };
     }
 
@@ -153,6 +162,12 @@ public sealed record UserSettings
             w.WriteString("notifiedAt", JsonFiles.ToIso(notifiedAt));
         if (RepairNotifiedAt is { } repairNotifiedAt)
             w.WriteString("repairNotifiedAt", JsonFiles.ToIso(repairNotifiedAt));
+        if (AppLatestVersion is { } appLatest)
+            w.WriteString("appLatestVersion", appLatest.ToString());
+        if (AppCheckedAt is { } appCheckedAt)
+            w.WriteString("appCheckedAt", JsonFiles.ToIso(appCheckedAt));
+        if (AppNotifiedVersion is { } appNotified)
+            w.WriteString("appNotifiedVersion", appNotified.ToString());
         if (WebUi is { } webUi)
         {
             w.WriteStartObject("webUi");

@@ -154,4 +154,10 @@ Puts its folders and scheduled tasks back in order</value></data>
   <data name="UiRepairDone" xml:space="preserve"><value>QbtAutoUpdate is repaired</value></data>
   <data name="UiRepairDoneBody" xml:space="preserve"><value>qBittorrent updates can be installed again.</value></data>
   <data name="UiRepairFailed" xml:space="preserve"><value>The repair failed</value></data>
+  <data name="AppUpdateAvailable" xml:space="preserve"><value>QbtAutoUpdate {0} is available (you have {1}): {2}</value></data>
+  <data name="ToastAppTitle" xml:space="preserve"><value>QbtAutoUpdate {0} is available</value></data>
+  <data name="ToastAppBody" xml:space="preserve"><value>You have {0}. Download it and double-click it to upgrade; your settings are kept.</value></data>
+  <data name="ToastAppDownload" xml:space="preserve"><value>Download</value></data>
+  <data name="UiDownloadApp" xml:space="preserve"><value>Download QbtAutoUpdate {0}
+Then double-click it to upgrade; your settings are kept</value></data>
 </root>

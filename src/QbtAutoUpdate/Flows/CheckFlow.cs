@@ -13,6 +13,14 @@ internal static class CheckFlow
 
     public static async Task<int> RunAsync(FlowContext context, CancellationToken cancellationToken)
     {
+        int exitCode = await CheckQbittorrentAsync(context, cancellationToken).ConfigureAwait(false);
+        // Afterwards, so an update of qBittorrent is never delayed by it; it never changes the exit code.
+        await AppUpdateCheck.RunAsync(context, cancellationToken).ConfigureAwait(false);
+        return exitCode;
+    }
+
+    private static async Task<int> CheckQbittorrentAsync(FlowContext context, CancellationToken cancellationToken)
+    {
         (MachineConfig config, UserSettings user, UpdateState state) = context.LoadSettings();
         InstallInfo install = context.DetectInstall(state);
         UpdatePlan plan = await context.CreatePlanner(user)

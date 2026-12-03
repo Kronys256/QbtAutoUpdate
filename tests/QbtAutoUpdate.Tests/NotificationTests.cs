@@ -59,6 +59,21 @@ public class ToastContentTests
     }
 
     [Fact]
+    public void A_newer_qbtautoupdate_opens_its_release_page()
+    {
+        XElement toast = XElement.Parse(ToastContent.AppAvailable(QbtVersion.Parse("1.2.0"), QbtVersion.Parse("1.1.0")));
+
+        const string page = "https://github.com/Kronys256/QbtAutoUpdate/releases/tag/v1.2.0";
+        Assert.Equal("QbtAutoUpdate 1.2.0 is available", toast.Descendants("text").First().Value);
+        Assert.Contains("1.1.0", toast.Descendants("text").Last().Value);
+        Assert.Equal(page, toast.Attribute("launch")!.Value);
+        XElement action = Assert.Single(toast.Descendants("action"));
+        Assert.Equal("Download", action.Attribute("content")!.Value);
+        Assert.Equal("protocol", action.Attribute("activationType")!.Value);
+        Assert.Equal(page, action.Attribute("arguments")!.Value);
+    }
+
+    [Fact]
     public void Success_has_no_button()
     {
         XElement toast = XElement.Parse(ToastContent.Updated(V530, Variant.Lt2));

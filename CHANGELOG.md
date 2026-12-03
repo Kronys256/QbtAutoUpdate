@@ -4,6 +4,15 @@ All notable changes to QbtAutoUpdate. The format follows [Keep a Changelog](http
 and versions follow [Semantic Versioning](https://semver.org/). The release workflow publishes the section
 of each version as its release notes.
 
+## [Unreleased]
+
+### Added
+
+- **New QbtAutoUpdate releases are announced.** Once a day at most, the scheduled check reads the latest
+  release from GitHub and shows a notification once per release; its Download button opens the release
+  page. The settings window offers the download too, and `status` shows the latest release. QbtAutoUpdate
+  does not install itself: double-click the downloaded exe to upgrade, as before.
+
 ## [1.1.0] - 2026-12-03
 
 ### Fixed

@@ -113,6 +113,9 @@ public sealed class ConfigTests : IDisposable
             SkippedVersion = QbtVersion.Parse("5.3.0"),
             SnoozeUntil = new DateTimeOffset(2026, 10, 23, 8, 0, 0, TimeSpan.FromHours(2)),
             RepairNotifiedAt = new DateTimeOffset(2026, 12, 3, 9, 0, 0, TimeSpan.FromHours(1)),
+            AppLatestVersion = QbtVersion.Parse("1.2.0"),
+            AppCheckedAt = new DateTimeOffset(2026, 12, 3, 10, 0, 0, TimeSpan.FromHours(1)),
+            AppNotifiedVersion = QbtVersion.Parse("1.2.0"),
         };
 
         user.Save(path);
