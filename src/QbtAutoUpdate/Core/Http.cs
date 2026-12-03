@@ -80,7 +80,7 @@ public sealed class SafeHttpClient : IDisposable
         _http = new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
         // A descriptive user agent: SourceForge's Cloudflare front answers 403 to a bare "Mozilla/5.0".
         _http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("QbtAutoUpdate", ProductVersion));
-        _http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("(+https://github.com/MrGautier256/QbtAutoUpdate)"));
+        _http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("(+https://github.com/Kronys256/QbtAutoUpdate)"));
     }
 
     public static string ProductVersion { get; } =

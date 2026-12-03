@@ -53,5 +53,5 @@ First public release.
   `webui`, `uninstall`.
 - Self-contained single-file executables for x64 and ARM64 (about 13 MB each).
 
-[1.1.0]: https://github.com/MrGautier256/QbtAutoUpdate/releases/tag/v1.1.0
-[1.0.0]: https://github.com/MrGautier256/QbtAutoUpdate/releases/tag/v1.0.0
+[1.1.0]: https://github.com/Kronys256/QbtAutoUpdate/releases/tag/v1.1.0
+[1.0.0]: https://github.com/Kronys256/QbtAutoUpdate/releases/tag/v1.0.0

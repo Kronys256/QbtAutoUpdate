@@ -18,7 +18,7 @@ public static class UninstallEntry
         key.SetValue("DisplayName", "QbtAutoUpdate");
         key.SetValue("DisplayVersion", version);
         key.SetValue("Publisher", "QbtAutoUpdate contributors");
-        key.SetValue("URLInfoAbout", "https://github.com/MrGautier256/QbtAutoUpdate");
+        key.SetValue("URLInfoAbout", "https://github.com/Kronys256/QbtAutoUpdate");
         key.SetValue("DisplayIcon", paths.InstalledExe + ",0");
         key.SetValue("InstallLocation", paths.ProgramDir);
         key.SetValue("UninstallString", exe + " uninstall");

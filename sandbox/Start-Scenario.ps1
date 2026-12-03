@@ -41,7 +41,7 @@ foreach ($file in @($installer, "$installer.asc")) {
     if (-not (Test-Path $target)) {
         Write-Host "Downloading $file..."
         Invoke-WebRequest "https://downloads.sourceforge.net/project/qbittorrent/qbittorrent-win32/qbittorrent-$QbtVersion/$file" `
-            -OutFile $target -UserAgent 'QbtAutoUpdate-Sandbox (+https://github.com/MrGautier256/QbtAutoUpdate)'
+            -OutFile $target -UserAgent 'QbtAutoUpdate-Sandbox (+https://github.com/Kronys256/QbtAutoUpdate)'
     }
 }
 Copy-Item (Join-Path $PSScriptRoot 'Run-Scenario.ps1') $scenario -Force

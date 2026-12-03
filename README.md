@@ -1,7 +1,7 @@
 # QbtAutoUpdate
 
-[![Build](https://github.com/MrGautier256/QbtAutoUpdate/actions/workflows/build.yml/badge.svg)](https://github.com/MrGautier256/QbtAutoUpdate/actions/workflows/build.yml)
-[![Release](https://img.shields.io/github/v/release/MrGautier256/QbtAutoUpdate)](https://github.com/MrGautier256/QbtAutoUpdate/releases/latest)
+[![Build](https://github.com/Kronys256/QbtAutoUpdate/actions/workflows/build.yml/badge.svg)](https://github.com/Kronys256/QbtAutoUpdate/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/Kronys256/QbtAutoUpdate)](https://github.com/Kronys256/QbtAutoUpdate/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Keeps the official [qBittorrent](https://www.qbittorrent.org/) for Windows up to date. When a new
@@ -25,7 +25,7 @@ never asks again.
   builds and forks such as qBittorrent Enhanced Edition are not supported.
 
 **Steps**
-1. Download `QbtAutoUpdate-win-x64.exe` from the [latest release](https://github.com/MrGautier256/QbtAutoUpdate/releases/latest).
+1. Download `QbtAutoUpdate-win-x64.exe` from the [latest release](https://github.com/Kronys256/QbtAutoUpdate/releases/latest).
    On Windows on ARM, download `QbtAutoUpdate-win-arm64.exe` instead.
 2. Double-click it. The executable is not code-signed yet (see [the FAQ](#why-does-windows-smartscreen-warn-about-it)),
    so SmartScreen may show "Windows protected your PC": click **More info**, then **Run anyway**.

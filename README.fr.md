@@ -1,7 +1,7 @@
 # QbtAutoUpdate
 
-[![Build](https://github.com/MrGautier256/QbtAutoUpdate/actions/workflows/build.yml/badge.svg)](https://github.com/MrGautier256/QbtAutoUpdate/actions/workflows/build.yml)
-[![Release](https://img.shields.io/github/v/release/MrGautier256/QbtAutoUpdate)](https://github.com/MrGautier256/QbtAutoUpdate/releases/latest)
+[![Build](https://github.com/Kronys256/QbtAutoUpdate/actions/workflows/build.yml/badge.svg)](https://github.com/Kronys256/QbtAutoUpdate/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/Kronys256/QbtAutoUpdate)](https://github.com/Kronys256/QbtAutoUpdate/releases/latest)
 [![Licence : MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
 Garde à jour la version officielle de [qBittorrent](https://www.qbittorrent.org/) pour Windows. Quand une
@@ -25,7 +25,7 @@ administrateur à l'installation, ne demande plus rien.
   32 bits et les dérivés comme qBittorrent Enhanced Edition ne sont pas pris en charge.
 
 **Étapes**
-1. Téléchargez `QbtAutoUpdate-win-x64.exe` depuis la [dernière version](https://github.com/MrGautier256/QbtAutoUpdate/releases/latest).
+1. Téléchargez `QbtAutoUpdate-win-x64.exe` depuis la [dernière version](https://github.com/Kronys256/QbtAutoUpdate/releases/latest).
    Sur un PC Windows ARM, prenez `QbtAutoUpdate-win-arm64.exe`.
 2. Double-cliquez dessus. L'exécutable n'est pas encore signé (voir [la FAQ](#pourquoi-windows-smartscreen-affiche-t-il-un-avertissement-)) :
    SmartScreen peut afficher « Windows a protégé votre ordinateur ». Cliquez sur **Informations
