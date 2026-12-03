@@ -12,6 +12,9 @@ of each version as its release notes.
   after a change of owner in Explorer. The message only said that the update task "did not answer
   (0x00000005)". Every check also downloaded the installer and backed up the settings again. QbtAutoUpdate
   now checks the owner before downloading or closing anything, and says what is wrong.
+- The Restart Manager request that closes qBittorrent passed its process start time at the wrong offset
+  (structure layout). Closing worked in every test, but Windows now receives the real start time, which
+  guards against a reused process ID.
 
 ### Added
 

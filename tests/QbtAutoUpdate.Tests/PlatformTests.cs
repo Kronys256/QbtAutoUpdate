@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using QbtAutoUpdate.Platform;
 
 namespace QbtAutoUpdate.Tests;
@@ -39,6 +40,14 @@ public sealed class PlatformTests : IDisposable
         Shortcuts.Create(path, shortcut);
 
         Assert.Equal(shortcut, Shortcuts.Read(path));
+    }
+
+    [Fact]
+    public void The_restart_manager_process_structure_matches_the_native_layout()
+    {
+        // RM_UNIQUE_PROCESS is { DWORD dwProcessId; FILETIME ProcessStartTime; }: 12 bytes, start time at 4.
+        Assert.Equal(12, Marshal.SizeOf<NativeMethods.RM_UNIQUE_PROCESS>());
+        Assert.Equal(4, (int)Marshal.OffsetOf<NativeMethods.RM_UNIQUE_PROCESS>(nameof(NativeMethods.RM_UNIQUE_PROCESS.ProcessStartTime)));
     }
 
     public void Dispose() => Directory.Delete(_dir, recursive: true);

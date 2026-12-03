@@ -131,7 +131,10 @@ internal static partial class NativeMethods
     internal const int CCH_RM_SESSION_KEY = 32;
     internal const int ERROR_SUCCESS = 0;
 
-    [StructLayout(LayoutKind.Sequential)]
+    // FILETIME is two DWORDs, aligned on 4 bytes: the native structure is 12 bytes, the start time at
+    // offset 4. Without Pack = 4 the long sits at offset 8 and Restart Manager reads a wrong start time,
+    // its guard against a reused process ID.
+    [StructLayout(LayoutKind.Sequential, Pack = 4)]
     internal struct RM_UNIQUE_PROCESS
     {
         public int dwProcessId;
