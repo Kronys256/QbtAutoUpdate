@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using QbtAutoUpdate.Core;
+using QbtAutoUpdate.Platform;
 
 namespace QbtAutoUpdate.Flows;
 
@@ -37,6 +38,17 @@ internal static class ActivationFlow
                 Directory.CreateDirectory(context.Paths.UserLogsDir);
                 Process.Start(new ProcessStartInfo("explorer.exe", $"\"{context.Paths.UserLogsDir}\"") { UseShellExecute = true })?.Dispose();
                 return ExitCodes.Ok;
+
+            case "repair":
+                // Setup again, keeping the settings (D-44): one administrator prompt.
+                int code = Elevation.RelaunchElevated(["setup", "--quiet"]);
+                if (code == Elevation.ErrorCancelled)
+                    return code;
+                if (code == ExitCodes.Ok)
+                    context.NotifyInfo(config, T.Get("UiRepairDone"), T.Get("UiRepairDoneBody"));
+                else
+                    context.NotifyFailure(config, user, T.Format("UiExitCode", code, context.Paths.MachineLogsDir));
+                return code;
 
             case "update":
                 InstallInfo install = context.DetectInstall(state);

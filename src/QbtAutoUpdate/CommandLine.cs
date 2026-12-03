@@ -167,7 +167,7 @@ internal sealed record CommandLine(
         Exit codes: 0 ok, 1 error, 2 usage, 3 unsupported installation,
                     4 release source unavailable, 5 verification failed,
                     6 qBittorrent busy (could not be closed, other session), 7 install failed,
-                    9 not available yet.
+                    8 QbtAutoUpdate needs a repair (run setup again), 9 not available yet.
         """;
 
     private static CommandLine Fail(string? verb, string error) =>
@@ -184,5 +184,7 @@ internal static class ExitCodes
     public const int VerificationFailed = 5;
     public const int Busy = 6;
     public const int InstallFailed = 7;
+    /// <summary>QbtAutoUpdate's own folders or program are no longer trusted: run setup again.</summary>
+    public const int NeedsRepair = 8;
     public const int NotAvailableYet = 9;
 }

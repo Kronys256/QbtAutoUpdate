@@ -48,6 +48,17 @@ public class ToastContentTests
     }
 
     [Fact]
+    public void Repair_needed_offers_the_repair_and_the_log()
+    {
+        XElement toast = XElement.Parse(ToastContent.RepairNeeded("The data folder is no longer owned by administrators.", Token));
+
+        Assert.Equal("QbtAutoUpdate needs a repair", toast.Descendants("text").First().Value);
+        var actions = toast.Descendants("action").ToList();
+        Assert.Equal(["Repair", "Open the log"], actions.Select(a => a.Attribute("content")!.Value));
+        Assert.Equal([$"qbtautoupdate:repair?t={Token}", $"qbtautoupdate:logs?t={Token}"], actions.Select(a => a.Attribute("arguments")!.Value));
+    }
+
+    [Fact]
     public void Success_has_no_button()
     {
         XElement toast = XElement.Parse(ToastContent.Updated(V530, Variant.Lt2));
@@ -66,6 +77,7 @@ public class ToastActionTests
     [InlineData("qbtautoupdate:later?v=5.3.0&t=" + Token, "later", "5.3.0")]
     [InlineData("QBTAUTOUPDATE:Skip?v=5.3.0&t=" + Token, "skip", "5.3.0")]
     [InlineData("qbtautoupdate:logs?t=" + Token, "logs", null)]
+    [InlineData("qbtautoupdate:repair?t=" + Token, "repair", null)]
     [InlineData("qbtautoupdate:update/?t=" + Token + "&v=5.3.0", "update", "5.3.0")]
     public void Parses_buttons(string uri, string action, string? version)
     {

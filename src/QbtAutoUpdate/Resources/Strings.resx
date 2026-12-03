@@ -39,6 +39,8 @@
   <data name="UpdRestarted" xml:space="preserve"><value>qBittorrent started again.</value></data>
   <data name="UpdRestartFailed" xml:space="preserve"><value>qBittorrent could not be started again: start it yourself.</value></data>
   <data name="UpdNoAnswer" xml:space="preserve"><value>The update task did not answer (last result 0x{0}). Details: {1}</value></data>
+  <data name="UpdTaskRefused" xml:space="preserve"><value>The update task refused to run: QbtAutoUpdate's folders or program are no longer protected as expected. Repair QbtAutoUpdate from its window or its notification. Details: {0}</value></data>
+  <data name="RepairNeeded" xml:space="preserve"><value>The folder {0} is no longer owned by administrators, so the update task refuses to install anything (a safety rule). Repair QbtAutoUpdate from its window or its notification (one administrator prompt).</value></data>
   <data name="UpdHandOverFailed" xml:space="preserve"><value>Could not hand the installer over to the update task: {0}</value></data>
   <data name="BlockOtherSession" xml:space="preserve"><value>qBittorrent is also running in another Windows session (PID {0}); it must be closed there first.</value></data>
   <data name="BlockOtherUser" xml:space="preserve"><value>qBittorrent (PID {0}) cannot be closed by this account.</value></data>
@@ -84,6 +86,8 @@
   <data name="ToastCloseBody" xml:space="preserve"><value>qBittorrent {0} is ready to install. {1}</value></data>
   <data name="ToastRetry" xml:space="preserve"><value>Retry</value></data>
   <data name="ToastNothingToDoTitle" xml:space="preserve"><value>No qBittorrent update to install</value></data>
+  <data name="ToastRepairTitle" xml:space="preserve"><value>QbtAutoUpdate needs a repair</value></data>
+  <data name="ToastRepair" xml:space="preserve"><value>Repair</value></data>
   <data name="UiSetupTitle" xml:space="preserve"><value>Keep qBittorrent up to date</value></data>
   <data name="UiSetupUpgradeTitle" xml:space="preserve"><value>Update QbtAutoUpdate to {0}</value></data>
   <data name="UiSetupBody" xml:space="preserve"><value>QbtAutoUpdate checks for new versions at sign-in and every 6 hours, verifies the official signature, and keeps your libtorrent version (1.2 or 2.x). It runs only when needed, through the Task Scheduler.</value></data>
@@ -145,4 +149,9 @@ qBittorrent itself stays installed</value></data>
   <data name="UiRollingBack" xml:space="preserve"><value>Reinstalling the previous version…</value></data>
   <data name="UiRollbackDone" xml:space="preserve"><value>Previous version reinstalled</value></data>
   <data name="UiRollbackFailed" xml:space="preserve"><value>The previous version was not reinstalled</value></data>
+  <data name="UiRepair" xml:space="preserve"><value>Repair QbtAutoUpdate
+Puts its folders and scheduled tasks back in order</value></data>
+  <data name="UiRepairDone" xml:space="preserve"><value>QbtAutoUpdate is repaired</value></data>
+  <data name="UiRepairDoneBody" xml:space="preserve"><value>qBittorrent updates can be installed again.</value></data>
+  <data name="UiRepairFailed" xml:space="preserve"><value>The repair failed</value></data>
 </root>

@@ -105,15 +105,23 @@ internal static class SetupFlow
     }
 
     /// <summary>
-    /// A data folder that already exists but was not created by an administrator (or is a junction) is
-    /// removed first: SYSTEM must never write through something a user prepared.
+    /// A data folder that is not owned by an administrator is taken back when nothing in it can redirect a
+    /// write, keeping settings and logs; otherwise (a junction, a link inside) it is removed first: SYSTEM
+    /// must never write through something a user prepared (DECISIONS D-32, D-44).
     /// </summary>
     private static void PrepareMachineData(AppPaths paths, ILog log)
     {
         if (Directory.Exists(paths.MachineDataDir) && !Acl.IsTrustedDirectory(paths.MachineDataDir))
         {
-            log.Warn($"{paths.MachineDataDir} exists but was not created by an administrator; recreating it.");
-            DeleteDirectory(paths.MachineDataDir);
+            if (Acl.TryReclaim(paths.MachineDataDir, log))
+            {
+                log.Warn($"{paths.MachineDataDir} was no longer owned by administrators; took it back (no link inside; owner and permissions reset, settings and logs kept).");
+            }
+            else
+            {
+                log.Warn($"{paths.MachineDataDir} exists but cannot be trusted; recreating it.");
+                DeleteDirectory(paths.MachineDataDir);
+            }
         }
         Acl.SecureMachineData(paths);
         foreach (string directory in new[] { paths.WorkDir, paths.InboxDir })

@@ -242,8 +242,8 @@ taken back.
 - "apply" refuses to run if, as SYSTEM, it is not `%ProgramFiles%\QbtAutoUpdate\QbtAutoUpdate.exe`.
 - It also refuses if a non-administrator group can write in that folder.
 - It refuses when the data folders are junctions or not owned by SYSTEM or Administrators.
-- Setup removes a pre-existing `%ProgramData%\QbtAutoUpdate` it does not trust, and empties `work\` and
-  `inbox\`.
+- Setup takes back a pre-existing `%ProgramData%\QbtAutoUpdate` it does not trust when nothing in it can
+  redirect a write (D-44), removes it otherwise, and empties `work\` and `inbox\`.
 - A non-elevated process never creates that folder: logs of non-elevated runs go to the user's own folder.
 
 **D-33. `state.json`: last install and last attempt.**
@@ -365,3 +365,31 @@ generated files are committed; the script is there to change them. Toasts use th
   workflow that produces the binaries.
 - **No code signing yet.** The README explains the SmartScreen warning, and SignPath Foundation is the
   planned route (spec §9).
+
+## After 1.0.0
+
+**D-44. A data folder that lost its administrator owner: say so, offer a repair, keep the logs.**
+On a real PC, `C:\ProgramData\QbtAutoUpdate` ended up owned by the user's own account, an administrator.
+Something outside QbtAutoUpdate had changed it (the change can be made from Explorer, `takeown` or a
+permission tool). D-32 made the Apply task refuse every install, which was right, but:
+- the user side only saw a task that "did not answer" (last result `0x5`);
+- every check downloaded the installer and backed up the settings again before failing;
+- the only way out was setup, which deleted the folder with its settings and logs.
+
+Now:
+- **Early check.** The user side runs the Apply task's owner check before downloading or closing anything
+  (`RepairGuard`). Users can read the owner of the data folder, but not that of `work\` and `inbox\`, so
+  those stay for SYSTEM to check. An Apply task that still exits with 5 without answering in `state.json`
+  is reported the same way.
+- **Telling the user.** A notification offers **Repair** (setup again, one administrator prompt) and the
+  log. Scheduled checks show it once (`repairNotifiedAt` in `user.json`, cleared once the folder is trusted
+  again), while a notification click always gets it. Exit code 8.
+- **Window and `status`.** The settings window shows the reason and a Repair command link. `status` shows
+  a "Data folder" row.
+- **Taking the folder back.** Setup takes the folder back in place when nothing in it can redirect a write:
+  no junction or symbolic link at any depth, and no file with a second name (hard link). The check runs
+  before any change. Setup then gives the folder back to Administrators with its protected permissions,
+  checks again, and gives each entry to Administrators with inherited permissions only. Settings and logs
+  are kept. Any other untrusted folder is still deleted and recreated (D-32).
+- **What is left.** Whoever owned the folder could have edited `config.json`, within the bounds that
+  loading enforces, or the text of the logs. Neither runs code or redirects a SYSTEM write.

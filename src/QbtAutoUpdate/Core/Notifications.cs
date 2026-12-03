@@ -39,6 +39,14 @@ public static class ToastContent
     public static string CloseFailed(QbtVersion target, string reason, string token) =>
         Build(T.Get("ToastCloseTitle"), T.Format("ToastCloseBody", target, reason), null, [(T.Get("ToastRetry"), ActionUri("update", token, target))]);
 
+    /// <summary>The SYSTEM task would refuse to install: offer the repair (setup again, one administrator prompt).</summary>
+    public static string RepairNeeded(string message, string token) =>
+        Build(T.Get("ToastRepairTitle"), message, null,
+        [
+            (T.Get("ToastRepair"), ActionUri("repair", token)),
+            (T.Get("ToastOpenLog"), ActionUri("logs", token)),
+        ]);
+
     public static string Info(string title, string message) => Build(title, message, null, []);
 
     private static string Build(string title, string body, string? launch, IReadOnlyList<(string Label, string Uri)> actions)
@@ -81,7 +89,7 @@ public static class ToastContent
 /// <summary>A click on a notification button, as received on the command line.</summary>
 public sealed record ToastAction(string Action, QbtVersion? Version, string Token)
 {
-    public static readonly IReadOnlyList<string> Actions = ["update", "later", "skip", "logs"];
+    public static readonly IReadOnlyList<string> Actions = ["update", "later", "skip", "logs", "repair"];
 
     /// <summary>Parses "qbtautoupdate:skip?v=5.3.0&amp;t=…". Anything unexpected gives null.</summary>
     public static ToastAction? Parse(string? uri)

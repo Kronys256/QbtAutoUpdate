@@ -66,6 +66,9 @@ internal sealed class FlowContext : IDisposable
     public void NotifyCloseFailed(MachineConfig config, UserSettings user, QbtVersion target, string reason) =>
         Toast(config, isError: true, always: false, "result", () => ToastContent.CloseFailed(target, reason, TokenFor(user)));
 
+    public void NotifyRepairNeeded(MachineConfig config, UserSettings user, string message) =>
+        Toast(config, isError: true, always: false, "result", () => ToastContent.RepairNeeded(message, TokenFor(user)));
+
     public void NotifyInfo(MachineConfig config, string title, string message) =>
         Toast(config, isError: false, always: true, "result", () => ToastContent.Info(title, message));
 

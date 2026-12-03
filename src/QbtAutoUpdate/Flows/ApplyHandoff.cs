@@ -59,6 +59,14 @@ internal static class ApplyHandoff
             TryDelete(installer);
             TryDelete(signature);
             int lastResult = tasks.GetInfo(ScheduledTasks.ApplyTask)?.LastResult ?? 0;
+            // Refusals after its checks are answered in state.json: one without an answer means "apply" did
+            // not trust its own folders or program (ApplyFlow), which setting up again repairs. (Another apply
+            // running at the same time ends the same way; it is rare, and a repair does no harm.)
+            if (lastResult == ExitCodes.VerificationFailed)
+            {
+                return new InstallOutcome(InstallStatus.Refused,
+                    RepairGuard.Problem(context.Paths) ?? T.Format("UpdTaskRefused", context.Paths.MachineLogsDir), NeedsRepair: true);
+            }
             return new InstallOutcome(InstallStatus.InstallerFailed,
                 T.Format("UpdNoAnswer", lastResult.ToString("X8", System.Globalization.CultureInfo.InvariantCulture), context.Paths.MachineLogsDir));
         }

@@ -153,6 +153,9 @@ $NotInstalledPattern = 'was not installed|n.a pas .t. install.'
 $RollbackConfirmPattern = 'Reinstall the previous version\?|R.installer la version pr.c.dente \?'
 $RolledBackPattern = 'Previous version reinstalled|Version pr.c.dente r.install.e'
 $NotRolledBackPattern = 'previous version was not reinstalled|version pr.c.dente n.a pas'
+$RepairedPattern = 'QbtAutoUpdate is repaired|QbtAutoUpdate est r.par.'
+$NotRepairedPattern = 'repair failed|r.paration a .chou.'
+function OwnerSid([string] $Path) { (Get-Acl $Path).GetOwner([System.Security.Principal.SecurityIdentifier]).Value }
 function TaskInfo([string] $Name) { schtasks.exe /query /tn "\QbtAutoUpdate\$Name" /v /fo list 2>&1 | Out-String }
 
 # ---------------------------------------------------------------- environment
@@ -391,6 +394,44 @@ Check 'Skip this version is remembered' ((UserSettings).skippedVersion -eq $upda
 Activate "qbtautoupdate:skip?v=9.9.9&t=$('0' * 32)" 60
 Activate "qbtautoupdate:update?v=$updatedShort&t=$('0' * 32)" 120
 Check 'links without the token are ignored' ((UserSettings).skippedVersion -eq $updatedShort -and (QbtVersionNow) -eq $previous) "file $(QbtVersionNow)"
+
+# ---------------------------------------------------------------- 3c. the data folder taken over, then repaired
+# What Explorer's "Change owner" or takeown does: the Apply task then refuses every install (D-32, D-44).
+$firstLogLine = Get-Content "$Data\logs\QbtAutoUpdate.log" -TotalCount 1
+$backupsDir = Join-Path $env:LOCALAPPDATA 'QbtAutoUpdate\backups'
+$backupCount = @(Get-ChildItem $backupsDir -Directory -ErrorAction SilentlyContinue).Count
+icacls.exe $Data /setowner $env:USERNAME | Out-Null
+Check 'data folder taken over by the user' ((OwnerSid $Data) -ne 'S-1-5-32-544') (OwnerSid $Data)
+Tool $Installed @('status') 'status-untrusted.txt' | Out-Null
+Check 'status reports the untrusted data folder' ((Get-Content (Join-Path $Results 'status-untrusted.txt') -Raw) -match 'Data folder')
+$before = Get-Process qbittorrent -ErrorAction SilentlyContinue | Select-Object -First 1
+Clear-Toasts
+Activate "qbtautoupdate:update?v=$updatedShort&t=$token" 300
+$toasts = Toasts
+Save 'toasts-repair.xml' $toasts
+Check 'nothing closed nor installed while the folder is untrusted' ((QbtVersionNow) -eq $previous -and $null -ne (Get-Process -Id $before.Id -ErrorAction SilentlyContinue)) "file $(QbtVersionNow)"
+Check 'nothing backed up while the folder is untrusted' (@(Get-ChildItem $backupsDir -Directory -ErrorAction SilentlyContinue).Count -eq $backupCount)
+Check 'repair offered by notification' (@($toasts).Count -eq 1 -and "$toasts" -match 'qbtautoupdate:repair\?t=') "$(@($toasts).Count) notification(s)"
+if ($Variant -eq 'ui') {
+    Start-Process explorer.exe -ArgumentList "`"$Installed`""
+    $w = Wait-Dialog $SettingsPattern 60
+    Save 'ui-settings-untrusted.txt' (Dump $w)
+    Press $w '307' | Out-Null   # Repair QbtAutoUpdate
+    $w = Wait-Dialog "$RepairedPattern|$NotRepairedPattern" 120
+    Save 'ui-repair-result.txt' (Dump $w)
+    Check 'repair done from the settings window' ((Get-DialogText $w) -match $RepairedPattern) (Get-DialogText $w)
+    Press $w '1' | Out-Null     # OK
+    $w = Wait-Dialog $SettingsPattern 30
+    Press $w '8' | Out-Null     # Close
+}
+else {
+    $code = Tool $Installed @('setup', '--quiet') 'setup-repair.txt'
+    Check 'repair: setup --quiet' ($code -eq 0) "exit $code"
+}
+Check 'data folder owned by administrators again' ((OwnerSid $Data) -eq 'S-1-5-32-544') (OwnerSid $Data)
+Check 'logs kept by the repair' ($null -ne (Select-String -Path "$Data\logs\*.log" -SimpleMatch $firstLogLine))
+Check 'settings kept by the repair' ((Get-Content "$Data\config.json" -Raw | ConvertFrom-Json).mode -eq 'notify')
+
 $before = Get-Process qbittorrent -ErrorAction SilentlyContinue | Select-Object -First 1
 Clear-Toasts
 Activate "qbtautoupdate:update?v=$updatedShort&t=$token" 900

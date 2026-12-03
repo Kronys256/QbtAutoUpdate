@@ -22,6 +22,7 @@ internal static class UiFlow
     private const int OpenLogs = 304;
     private const int Uninstall = 305;
     private const int Rollback = 306;
+    private const int Repair = 307;
 
     /// <summary>Double-click without arguments.</summary>
     public static int Run(FlowContext context)
@@ -105,13 +106,17 @@ internal static class UiFlow
             {
             }
 
+            string? repair = RepairGuard.Problem(context.Paths);
+            List<TaskDialogButton> buttons = repair is null ? [] : [new(Repair, T.Get("UiRepair"), RequiresElevation: !Elevation.IsElevated)];
             TaskDialogResult result = TaskDialog.Show(new TaskDialogPage
             {
                 MainInstruction = "QbtAutoUpdate",
-                Content = DescribeSettings(install, config, state, check),
+                Content = (repair is null ? "" : repair + "\n\n") + DescribeSettings(install, config, state, check),
+                Icon = repair is null ? TaskDialogIcon.None : TaskDialogIcon.Warning,
                 CommandLinks = true,
                 Buttons =
                 [
+                    .. buttons,
                     new(CheckNow, T.Get("UiCheckNow")),
                     new(ToggleEnabled, T.Get(config.Enabled ? "UiTurnOff" : "UiTurnOn"), RequiresElevation: !Elevation.IsElevated),
                     new(ToggleMode, T.Get(config.Mode == UpdateMode.Auto ? "UiSwitchToNotify" : "UiSwitchToAuto"), RequiresElevation: !Elevation.IsElevated),
@@ -124,6 +129,9 @@ internal static class UiFlow
 
             switch (result.Button)
             {
+                case Repair:
+                    RepairDialog(context);
+                    break;
                 case CheckNow:
                     CheckNowDialog(context, config, user, state, install);
                     break;
@@ -155,6 +163,17 @@ internal static class UiFlow
                     return ExitCodes.Ok;
             }
         }
+    }
+
+    /// <summary>Setup again, keeping the settings (D-44).</summary>
+    private static void RepairDialog(FlowContext context)
+    {
+        int code = RunAsAdministrator(context, ["setup", "--quiet"]);
+        if (code == Elevation.ErrorCancelled)
+            return;
+        Inform(code == ExitCodes.Ok
+            ? new TaskDialogPage { MainInstruction = T.Get("UiRepairDone"), Content = T.Get("UiRepairDoneBody"), Icon = TaskDialogIcon.Information, Ok = true }
+            : Failure(T.Get("UiRepairFailed"), code, context.Paths.MachineLogsDir));
     }
 
     public static bool ConfirmUninstall() => TaskDialog.Show(new TaskDialogPage

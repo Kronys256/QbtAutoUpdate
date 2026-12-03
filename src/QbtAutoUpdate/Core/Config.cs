@@ -114,6 +114,8 @@ public sealed record UserSettings
     /// <summary>Last version announced by a notification, so it is not announced again every few hours.</summary>
     public QbtVersion? NotifiedVersion { get; init; }
     public DateTimeOffset? NotifiedAt { get; init; }
+    /// <summary>When "QbtAutoUpdate needs a repair" was shown: scheduled checks do not repeat it (RepairGuard).</summary>
+    public DateTimeOffset? RepairNotifiedAt { get; init; }
 
     public static readonly UserSettings Default = new();
 
@@ -132,6 +134,7 @@ public sealed record UserSettings
             NotificationToken = f.String("notificationToken"),
             NotifiedVersion = f.Version("notifiedVersion"),
             NotifiedAt = f.Date("notifiedAt"),
+            RepairNotifiedAt = f.Date("repairNotifiedAt"),
         };
     }
 
@@ -148,6 +151,8 @@ public sealed record UserSettings
             w.WriteString("notifiedVersion", notified.ToString());
         if (NotifiedAt is { } notifiedAt)
             w.WriteString("notifiedAt", JsonFiles.ToIso(notifiedAt));
+        if (RepairNotifiedAt is { } repairNotifiedAt)
+            w.WriteString("repairNotifiedAt", JsonFiles.ToIso(repairNotifiedAt));
         if (WebUi is { } webUi)
         {
             w.WriteStartObject("webUi");

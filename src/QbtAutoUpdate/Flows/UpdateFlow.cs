@@ -50,6 +50,10 @@ internal static class UpdateFlow
             return ExitCodes.NotAvailableYet;
         }
 
+        // The SYSTEM task would refuse: say why before downloading or closing anything (D-44).
+        if (tasks is not null && RepairGuard.Blocks(context, config, user))
+            return ExitCodes.NeedsRepair;
+
         ResolvedRelease release = plan.Release!;
         string staging = Path.Combine(context.Paths.StagingDir, release.Version.ToString());
         ClearDirectory(staging);
@@ -117,6 +121,9 @@ internal static class UpdateFlow
             // 8. Report.
             switch (outcome.Status)
             {
+                case InstallStatus.Refused when outcome.NeedsRepair:
+                    RepairGuard.Announce(context, config, user, outcome.Message);
+                    return ExitCodes.NeedsRepair;
                 case InstallStatus.Installed:
                     context.NotifyUpdated(config, target, plan.Variant!.Value);
                     break;

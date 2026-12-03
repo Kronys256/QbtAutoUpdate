@@ -4,6 +4,22 @@ All notable changes to QbtAutoUpdate. The format follows [Keep a Changelog](http
 and versions follow [Semantic Versioning](https://semver.org/). The release workflow publishes the section
 of each version as its release notes.
 
+## [Unreleased]
+
+### Fixed
+
+- Updates stopped when `C:\ProgramData\QbtAutoUpdate` was no longer owned by administrators, for example
+  after a change of owner in Explorer. The message only said that the update task "did not answer
+  (0x00000005)". Every check also downloaded the installer and backed up the settings again. QbtAutoUpdate
+  now checks the owner before downloading or closing anything, and says what is wrong.
+
+### Added
+
+- **Repair**: a notification button and a command in the settings window set QbtAutoUpdate up again with
+  one administrator prompt. A data folder that lost its owner is taken back with its settings and logs,
+  unless it contains junctions or links. Scheduled checks offer the repair once, not every few hours.
+- `status` reports an untrusted data folder; exit code 8 means that QbtAutoUpdate needs a repair.
+
 ## [1.0.0] - 2026-10-23
 
 First public release.

@@ -29,8 +29,8 @@ QBTAU_INTEGRATION=1 dotnet test          # also run the integration tests (netwo
 | Closing | Restart Manager path, WebUI path and fallback, never killing by default, `allowForceClose`, elevated / other user / unreadable processes |
 | Backup | file selection on a copy of a real profile layout, BT_backup zip, several profiles, keeping 3, same-second collisions |
 | Installing | final checks (name, signature, version resource, downgrade, same version, variant, architecture), busy, NSIS exit codes, timeout, post-install version and variant checks; rollback lifts only the downgrade check |
-| Tasks, inbox, ACLs | task XML (principals, triggers, SDDL), inbox names and hostile content, data folder trust checks, `config` changes, recovery of an interrupted install; live Task Scheduler read and `.lnk` round trip |
-| Notifications | toast XML (texts, escaping, protocol buttons with version and token), `qbtautoupdate:` link parsing, rejection of unknown actions and missing or wrong tokens |
+| Tasks, inbox, ACLs | task XML (principals, triggers, SDDL), inbox names and hostile content, data folder trust checks, taking a data folder back (refused with a junction or a hard link inside; the successful case runs elevated only, as on CI), `config` changes, recovery of an interrupted install; live Task Scheduler read and `.lnk` round trip |
+| Notifications | toast XML (texts, escaping, protocol buttons with version and token, the repair notification), `qbtautoupdate:` link parsing, rejection of unknown actions and missing or wrong tokens |
 | Localization | every English string translated to French with the same placeholders, every key used by the code present, French on a French Windows and English elsewhere |
 | Rollback | previous stable release from the real SourceForge root feed, libtorrent series kept across the 5.3.0 naming change, `config --skipped-version` |
 
@@ -187,6 +187,18 @@ same scenarios ran on the trimmed exe:
   task, clean close and restart, the variant kept both ways, notify mode and buttons, a standard account,
   a tampered installer.
 
+### 2026-12-03: data folder taken over, development machine (Windows 11 Pro 26300, x64)
+
+On the development PC, `C:\ProgramData\QbtAutoUpdate` had become owned by the user's account (an
+administrator) sometime between 2026-11-02 and 2026-11-24. The Apply task refused every install from the
+24th, when 5.3.1 came out (D-44).
+- Unit tests: 402 passed, 5 skipped. The skipped tests are the 4 integration tests and the elevated
+  "folder taken back" test, since this run was not elevated.
+- The trimmed x64 exe, not elevated, on that PC:
+  - `status` showed the "Data folder" row;
+  - `update --dry-run` stopped with exit code 8 and the French message before downloading anything.
+- Not run yet: the repair itself and the sandbox section 3c (see below).
+
 ### Manual validation on a regular PC (UAC on)
 
 Windows Sandbox runs with UAC off, so these steps need a real PC or a VM, as a user who is an
@@ -228,3 +240,5 @@ Record the results here, including anything that differs.
 - **A real mouse click on a notification button.** The scenario opens the same `qbtautoupdate:` links
   through Explorer, as Windows does, but does not click the toast itself.
 - **Several users signed in at once**, each with their own notifications and token.
+- **The repair (D-44)**, as a real run: the sandbox section 3c (folder taken over, repair notification, setup
+  taking the folder back with its logs) and, with UAC on, the Repair button of the notification.

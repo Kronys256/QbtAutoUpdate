@@ -17,7 +17,8 @@ public enum InstallStatus
     NotVerified,
 }
 
-public sealed record InstallOutcome(InstallStatus Status, string Message, int? ExitCode = null, InstallInfo? After = null)
+/// <param name="NeedsRepair">The SYSTEM task refused to run at all: setting QbtAutoUpdate up again fixes it.</param>
+public sealed record InstallOutcome(InstallStatus Status, string Message, int? ExitCode = null, InstallInfo? After = null, bool NeedsRepair = false)
 {
     public bool Succeeded => Status == InstallStatus.Installed;
 }

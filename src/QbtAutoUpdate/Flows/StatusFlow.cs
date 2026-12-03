@@ -144,6 +144,8 @@ internal static class StatusFlow
             {
                 Row(o, "Tasks", "unreadable: " + ex.Message);
             }
+            if (Acl.FindUntrustedMachineFolder(paths, unreadableIsUntrusted: false) is { } untrusted)
+                Row(o, "Data folder", $"{untrusted} is not owned by administrators: the Apply task refuses to install (repair: run setup again)");
         }
 
         string configSource = File.Exists(paths.ConfigFile) ? paths.ConfigFile : "defaults, no config.json";

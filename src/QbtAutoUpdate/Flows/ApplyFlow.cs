@@ -20,11 +20,9 @@ internal static class ApplyFlow
             return Refuse(log, $"'apply' as SYSTEM must run from {paths.InstalledExe}, not {Environment.ProcessPath}.");
         if (Acl.IsWritableByNonAdmins(paths.ProgramDir))
             return Refuse(log, $"{paths.ProgramDir} is writable by non-administrators; refusing to install anything.");
-        foreach (string directory in new[] { paths.MachineDataDir, paths.WorkDir, paths.InboxDir })
-        {
-            if (!Acl.IsTrustedDirectory(directory))
-                return Refuse(log, $"{directory} is missing, redirected or not owned by administrators; run setup again.");
-        }
+        // The user side runs the same check first (RepairGuard) and offers the repair.
+        if (Acl.FindUntrustedMachineFolder(paths, unreadableIsUntrusted: true) is { } untrusted)
+            return Refuse(log, $"{untrusted} is missing, redirected or not owned by administrators; run setup again.");
 
         // One apply at a time, machine-wide.
         using var mutex = new Mutex(false, @"Global\QbtAutoUpdate.Apply");

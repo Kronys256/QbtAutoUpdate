@@ -188,6 +188,10 @@ folder, which can be deleted by hand.
   - `C:\ProgramData\QbtAutoUpdate\logs`: setup, settings changes and the SYSTEM install.
 - `C:\ProgramData\QbtAutoUpdate\state.json` records the last install and the last attempt.
 - Settings backups are in `%LOCALAPPDATA%\QbtAutoUpdate\backups`.
+- "QbtAutoUpdate needs a repair": `C:\ProgramData\QbtAutoUpdate` is no longer owned by administrators, so
+  the SYSTEM task refuses to install. Click **Repair** in the notification or in the settings window (one
+  administrator prompt), or run `QbtAutoUpdate.exe setup --quiet` as administrator. Settings and logs are
+  kept.
 
 ## FAQ
 

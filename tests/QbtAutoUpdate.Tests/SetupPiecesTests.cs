@@ -320,6 +320,104 @@ public sealed class AclTests : IDisposable
     }
 
     [Fact]
+    public void The_user_side_finds_a_data_folder_that_is_missing_or_not_owned_by_administrators()
+    {
+        var paths = new AppPaths(Path.Combine(_dir, "pf"), Path.Combine(_dir, "pd"), Path.Combine(_dir, "la"));
+        Assert.Equal(paths.MachineDataDir, Acl.FindUntrustedMachineFolder(paths, unreadableIsUntrusted: false));
+
+        Directory.CreateDirectory(paths.WorkDir);
+        Directory.CreateDirectory(paths.InboxDir);
+        GiveToCurrentUser(new DirectoryInfo(paths.MachineDataDir));
+
+        Assert.Equal(FolderTrust.Untrusted, Acl.CheckTrust(paths.MachineDataDir));
+        Assert.Equal(paths.MachineDataDir, Acl.FindUntrustedMachineFolder(paths, unreadableIsUntrusted: false));
+    }
+
+    [Fact]
+    public void A_data_folder_with_a_junction_inside_is_not_taken_back_nor_changed()
+    {
+        string root = NewDataFolder();
+        string outside = Path.Combine(_dir, "outside");
+        Directory.CreateDirectory(outside);
+        MakeLink("/J", Path.Combine(root, "logs", "redirect"), outside);
+        GiveToCurrentUser(new DirectoryInfo(root));
+        var log = new ListLog();
+
+        Assert.False(Acl.TryReclaim(root, log));
+        Assert.True(log.Contains("is a junction or a link"));
+        Assert.Equal(WindowsIdentity.GetCurrent().User, Owner(new DirectoryInfo(root)));
+    }
+
+    [Fact]
+    public void A_data_folder_with_a_hard_link_inside_is_not_taken_back()
+    {
+        string root = NewDataFolder();
+        string outside = Path.Combine(_dir, "outside.txt");
+        File.WriteAllText(outside, "not ours");
+        MakeLink("/H", Path.Combine(root, "logs", "QbtAutoUpdate.1.log"), outside);
+        GiveToCurrentUser(new DirectoryInfo(root));
+        var log = new ListLog();
+
+        Assert.False(Acl.TryReclaim(root, log));
+        Assert.True(log.Contains("(hard link)"));
+    }
+
+    [Fact]
+    public void A_plain_data_folder_is_taken_back_with_its_settings_and_logs()
+    {
+        Assert.SkipUnless(Elevation.IsElevated, "Giving a folder back to Administrators needs an elevated test run (as on CI runners).");
+        string root = NewDataFolder();
+        var config = new FileInfo(Path.Combine(root, "config.json"));
+        FileSecurity writable = config.GetAccessControl();
+        writable.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier(WellKnownSidType.BuiltinUsersSid, null), FileSystemRights.Modify, AccessControlType.Allow));
+        writable.SetOwner(WindowsIdentity.GetCurrent().User!);
+        config.SetAccessControl(writable);
+        GiveToCurrentUser(new DirectoryInfo(root));
+
+        Assert.True(Acl.TryReclaim(root, new ListLog()));
+
+        var administrators = new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null);
+        Assert.True(Acl.IsTrustedDirectory(root));
+        Assert.False(Acl.IsWritableByNonAdmins(root));
+        FileSecurity after = config.GetAccessControl();
+        Assert.Equal(administrators, after.GetOwner(typeof(SecurityIdentifier)));
+        Assert.Empty(after.GetAccessRules(includeExplicit: true, includeInherited: false, typeof(SecurityIdentifier)));
+        Assert.False(after.AreAccessRulesProtected);
+        Assert.Equal("""{"mode":"auto"}""", File.ReadAllText(config.FullName));
+        Assert.Equal("kept", File.ReadAllText(Path.Combine(root, "logs", "QbtAutoUpdate.log")));
+    }
+
+    /// <summary>A data folder as setup leaves it: config.json and a log.</summary>
+    private string NewDataFolder()
+    {
+        string root = Path.Combine(_dir, "data");
+        Directory.CreateDirectory(Path.Combine(root, "logs"));
+        File.WriteAllText(Path.Combine(root, "config.json"), """{"mode":"auto"}""");
+        File.WriteAllText(Path.Combine(root, "logs", "QbtAutoUpdate.log"), "kept");
+        return root;
+    }
+
+    /// <summary>Elevated (as on CI runners), new folders belong to Administrators: give this one to the user.</summary>
+    private static void GiveToCurrentUser(DirectoryInfo directory)
+    {
+        DirectorySecurity owner = directory.GetAccessControl(AccessControlSections.Owner);
+        owner.SetOwner(WindowsIdentity.GetCurrent().User!);
+        directory.SetAccessControl(owner);
+    }
+
+    private static IdentityReference? Owner(DirectoryInfo directory) =>
+        directory.GetAccessControl(AccessControlSections.Owner).GetOwner(typeof(SecurityIdentifier));
+
+    /// <summary>"mklink /J" (junction) or "/H" (hard link): neither needs elevation.</summary>
+    private static void MakeLink(string kind, string link, string target)
+    {
+        using Process mklink = Process.Start(new ProcessStartInfo("cmd.exe", $"/c mklink {kind} \"{link}\" \"{target}\"")
+            { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true })!;
+        mklink.WaitForExit();
+        Assert.Equal(0, mklink.ExitCode);
+    }
+
+    [Fact]
     public void Program_files_is_not_writable_by_users()
     {
         Assert.False(Acl.IsWritableByNonAdmins(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles)));
@@ -327,7 +425,8 @@ public sealed class AclTests : IDisposable
 
     public void Dispose()
     {
-        foreach (string junction in Directory.EnumerateDirectories(_dir).Where(d => new DirectoryInfo(d).Attributes.HasFlag(FileAttributes.ReparsePoint)))
+        var everywhere = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = 0 };
+        foreach (string junction in Directory.EnumerateDirectories(_dir, "*", everywhere).Where(d => new DirectoryInfo(d).Attributes.HasFlag(FileAttributes.ReparsePoint)).ToList())
             Directory.Delete(junction);
         Directory.Delete(_dir, recursive: true);
     }

@@ -108,7 +108,12 @@ public sealed class ConfigTests : IDisposable
     public void User_settings_round_trip()
     {
         string path = Path.Combine(_dir, "user.json");
-        var user = new UserSettings { SkippedVersion = QbtVersion.Parse("5.3.0"), SnoozeUntil = new DateTimeOffset(2026, 10, 23, 8, 0, 0, TimeSpan.FromHours(2)) };
+        var user = new UserSettings
+        {
+            SkippedVersion = QbtVersion.Parse("5.3.0"),
+            SnoozeUntil = new DateTimeOffset(2026, 10, 23, 8, 0, 0, TimeSpan.FromHours(2)),
+            RepairNotifiedAt = new DateTimeOffset(2026, 12, 3, 9, 0, 0, TimeSpan.FromHours(1)),
+        };
 
         user.Save(path);
 

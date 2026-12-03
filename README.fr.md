@@ -193,6 +193,10 @@ qBittorrent lui-même n'est pas touché. Les autres comptes Windows gardent leur
   - `C:\ProgramData\QbtAutoUpdate\logs` : installation, changements de réglages et installation en SYSTEM.
 - `C:\ProgramData\QbtAutoUpdate\state.json` garde la dernière installation et la dernière tentative.
 - Les sauvegardes de réglages sont dans `%LOCALAPPDATA%\QbtAutoUpdate\backups`.
+- « QbtAutoUpdate doit être réparé » : `C:\ProgramData\QbtAutoUpdate` n'appartient plus aux
+  administrateurs, donc la tâche SYSTEM refuse d'installer. Cliquez sur **Réparer** dans la notification
+  ou dans la fenêtre de réglages (une invite administrateur), ou lancez `QbtAutoUpdate.exe setup --quiet`
+  en administrateur. Réglages et journaux sont conservés.
 
 ## FAQ
 

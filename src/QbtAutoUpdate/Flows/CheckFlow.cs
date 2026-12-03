@@ -34,6 +34,10 @@ internal static class CheckFlow
         if (config.Mode == UpdateMode.Auto)
             return await UpdateFlow.ExecuteAsync(context, plan, config, user, cancellationToken).ConfigureAwait(false);
 
+        // Offering an update the SYSTEM task would refuse helps nobody: offer the repair instead.
+        if (ApplyHandoff.TryConnect(context.Log) is not null && RepairGuard.Blocks(context, config, user))
+            return ExitCodes.NeedsRepair;
+
         QbtVersion target = plan.Latest!.Version;
         if (context.Command.DryRun)
         {
